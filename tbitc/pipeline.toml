@@ -1,0 +1,10 @@
+# Pipeline settings for The Beast in the Cave. Read by tools\pipeline\manage.py.
+
+[blender]
+exe = "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"
+
+# Scenes are found by themselves: every .blend under blender\ is a scene named
+# after its file (blender\location\blockout.blend -> blockout). Add lines here
+# only to rename one or to settle two files with the same name, e.g.:
+# [scenes]
+# cave = "blender/location/blockout.blend"

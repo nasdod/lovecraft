@@ -1,0 +1,46 @@
+# Lovecraft series. A leading "/*/" means "in any story folder" (tbitc, ...).
+
+# --- Unreal: rebuilt by the editor or the compiler ---
+/*/*/Binaries/
+/*/*/DerivedDataCache/
+/*/*/Intermediate/
+/*/*/Saved/
+/*/*/Plugins/**/Binaries/
+/*/*/Plugins/**/Intermediate/
+
+# --- Visual Studio: solutions come from "Generate Visual Studio project files" ---
+.vs/
+*.sln
+*.slnx
+*.suo
+*.user
+*.VC.db
+*.VC.opendb
+
+# --- Pipeline output: rebuilt by manage.py export ---
+# Anchored on purpose: tools/blender/export holds scripts and must stay tracked.
+/*/export/
+
+# --- Blender backups (.blend1, .blend2, ...) and crash saves ---
+*.blend[0-9]*
+*.blend@
+*.crash.txt
+
+# --- Python ---
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# --- Secrets and local settings ---
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# --- Windows and temporary files ---
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.tmp
+*.log

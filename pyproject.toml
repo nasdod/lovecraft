@@ -1,0 +1,19 @@
+# Python environment for the whole Lovecraft series (D:\lovecraft).
+# Only standalone tools use it: text_to_unreal.py, make_voice.py, ambience.py,
+# manage.py from a terminal, and VS Code autocomplete. Blender and Unreal run
+# their own built-in Python and ignore this venv.
+
+[project]
+name = "lovecraft-tools"
+version = "0.1.0"
+requires-python = ">=3.12"
+# Runtime packages for the tools. Empty for now: manage.py needs only the
+# standard library. Added when each tool is written (voice: kokoro, soundfile;
+# ambience: numpy, scipy, soundfile), each with a line in the patch saying why.
+dependencies = []
+
+[dependency-groups]
+# Editor helpers only, never imported by the game or the pipeline.
+dev = [
+    "fake-bpy-module-latest",   # bpy autocomplete and type hints in VS Code
+]
