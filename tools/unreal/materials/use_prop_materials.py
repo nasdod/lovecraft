@@ -1,0 +1,32 @@
+"""The look of every prop material: one Material Instance per Blender slot.
+
+Run inside the Unreal editor, after make_prop_materials.py:
+  py "D:/lovecraft/tools/unreal/materials/use_prop_materials.py"
+
+M_Lantern_Metal in Blender becomes MI_Lantern_Metal in /Game/Materials/Props.
+Missing instances are created; the values in LOOKS are set again on every run,
+so copy numbers you tuned by hand back here. A new prop only needs new lines.
+"""
+import importlib
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # so Unreal finds the file beside this one
+import material_instances  # noqa: E402
+
+FOLDER = "/Game/Materials/Props"
+
+# instance: (master, Color, numbers)
+LOOKS = {
+    "MI_Lantern_Metal": ("M_PropSolid", (0.020, 0.020, 0.022), {"Roughness": 0.45, "Metallic": 0.0}),  # black lacquer
+    "MI_Lantern_Brass": ("M_PropSolid", (0.72, 0.48, 0.20), {"Roughness": 0.38, "Metallic": 1.0}),
+    "MI_Lantern_Wood": ("M_PropSolid", (0.12, 0.060, 0.030), {"Roughness": 0.60, "Metallic": 0.0}),
+    "MI_Lantern_Glass": ("M_PropGlass", (1.0, 0.65, 0.35), {"Glow": 3.0, "Opacity": 0.03, "EdgeOpacity": 0.35}),
+    "MI_Lantern_Flame": ("M_PropFlame", (1.0, 0.45, 0.12), {"Brightness": 30.0}),
+    "MI_Lantern_Shadow": ("M_LanternShadow", None, {      # angles in degrees, see make_lantern_shadow.py
+        "TankAngle": 21.0, "TankSoftness": 7.0, "TankStrength": 0.95,    # 51 on the model, 21 looks better
+        "RoofAngle": 45.0, "RoofStrength": 0.8,
+        "WireStrength": 0.3, "WireWidth": 4.0, "RingLow": -9.0, "RingHigh": 19.0}),
+}
+
+importlib.reload(material_instances).apply(LOOKS, FOLDER)

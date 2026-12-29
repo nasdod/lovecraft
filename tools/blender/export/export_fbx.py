@@ -147,6 +147,7 @@ def main():
     manifest = {
         "version": MANIFEST_VERSION,
         "source": blend.name,
+        "area": blend.parent.name,
         "exported_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "units": "m",
         "meshes": meshes,
@@ -156,5 +157,5 @@ def main():
     print(f"\n=== export_fbx: {len(objs)} meshes exported ({len(meshes)} in manifest), "
           f"{len(manifest['cameras'])} cameras -> {out}\n")
 
-
-main()
+if __name__ == "__main__":
+    main()

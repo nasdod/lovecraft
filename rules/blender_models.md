@@ -16,6 +16,7 @@ Read this before writing or changing any model script. It answers three question
 | A way to make a shape (turn, wrap, melt) | `tools\blender\shapes` |
 | Something every person has (bones, joints, hands, posing) | `tools\blender\people` |
 | A whole object that another story could use | `tools\blender\props` |
+| A creature, any story | `tools\blender\bestiary`, described in `rules\bestiary.md` |
 | One character's or one story's own sizes, colours, clothes, poses | `<story>\blender` |
 
 - Shared code never imports from a story.
@@ -50,6 +51,9 @@ Read this before writing or changing any model script. It answers three question
 |---|---|---|
 | `oil_lantern.py` | railway oil lantern, about 1900 | tbitc: `hero_lantern.py` |
 
+### bestiary: creatures
+None modelled yet. What we know about each one is in `rules\bestiary.md`.
+
 ### Still inside a story, useful elsewhere
 | File | What |
 |---|---|
@@ -76,4 +80,8 @@ A shared file is used by several models, so a change can alter all of them at th
 
 ## 6. A creature
 
-It gets its own bone list, never a bent human one. How to build bones, blend joints and pose is common work: when the first creature is made, that part of `skeleton.py` and `weights.py` moves to a file both can use.
+1. Write its entry in `rules\bestiary.md` first: Lovecraft's words, our additions, open questions.
+2. Look at its relatives there. Can it share a skeleton, skin or movement?
+3. The model goes into `tools\blender\bestiary\<name>.py`. As with props, a short script in the story builds it and saves the `.blend`.
+4. **Was it a person once?** Use `people\skeleton.py` with other `Sizes`, and the same bone names.
+5. **Was it never human?** It gets its own bone list. How to build bones, blend joints and pose is common work: when the first such creature is made, that part of `skeleton.py` and `weights.py` moves to a file both can use.

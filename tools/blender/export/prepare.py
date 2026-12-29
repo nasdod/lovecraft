@@ -7,7 +7,7 @@ Prints a report and exits with code 1 if anything would break the export.
 Errors block the export; warnings are worth a look but don't.
 
 What it checks, per mesh that will be exported:
-  - name starts with SM_ (Unreal static mesh convention)
+  - name starts with SM_, or SK_ if it hangs on a skeleton (Unreal convention)
   - rotation applied (0, 0, 0) and scale applied (1, 1, 1)
   - has faces
   - has material slots, none empty, all named M_...
@@ -20,6 +20,7 @@ import bpy
 
 SKIP_COLLECTIONS = {"ScaleRefs"}   # helpers that never go to Unreal
 MESH_PREFIX = "SM_"
+SKELETAL_PREFIX = "SK_"
 MATERIAL_PREFIX = "M_"
 EPS = 1e-6
 
@@ -44,8 +45,9 @@ def check_scene(errors, warnings):
 
 def check_object(obj, errors, warnings):
     name = obj.name
-    if not name.startswith(MESH_PREFIX):
-        errors.append(f"{name}: name must start with {MESH_PREFIX}")
+    prefix = SKELETAL_PREFIX if obj.find_armature() else MESH_PREFIX
+    if not name.startswith(prefix):
+        errors.append(f"{name}: name must start with {prefix}")
     if any(abs(r) > EPS for r in obj.rotation_euler):
         errors.append(f"{name}: rotation not applied (Ctrl+A > Rotation)")
     if any(abs(s - 1.0) > EPS for s in obj.scale):

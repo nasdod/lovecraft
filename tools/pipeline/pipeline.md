@@ -16,6 +16,7 @@ Paths below assume the repository is in `D:\lovecraft`. Another folder works too
    ```
 2. Check the path to `blender.exe` in `tbitc\pipeline.toml`.
 3. Right-click `tbitc\BeastInTheCave\BeastInTheCave.uproject` > Generate Visual Studio project files, then open the project. Unreal offers to build the missing module: agree. The first start is slow, because Unreal rebuilds its caches.
+4. In Unreal, open Project Settings > Plugins > Python and add `D:/lovecraft/tools/unreal/startup/limit_fps.py` to Startup Scripts. It caps the editor at 30 FPS. Do this once for each new story.
 
 The meshes, materials and the level are in the repository, so the cave is there without running the pipeline.
 
@@ -73,3 +74,35 @@ Cameras: `CAM_02_Path`, `CAM_03_Chasm`, `CAM_12a_PassageDown`, `CAM_12b_Fork`, `
 
 ## Units
 Blender uses metres, Unreal centimetres, and Unreal's Y points the other way. The import scripts handle both. World zero is the floor point where the dark passage leaves the path hall.
+
+## Props
+A scene in `<story>/blender/props` is a prop. It goes to `/Game/Props`, and is not placed in the level.
+
+The first time, or after changing the numbers in `use_prop_materials.py`:
+```
+py "D:/lovecraft/tools/unreal/materials/generate/make_prop_materials.py"
+py "D:/lovecraft/tools/unreal/materials/generate/make_lantern_shadow.py"
+py "D:/lovecraft/tools/unreal/materials/use_prop_materials.py"
+```
+After changing the model:
+```
+py "D:/lovecraft/tools/pipeline/manage.py" build hero_lantern
+py "D:/lovecraft/tools/pipeline/manage.py" sync hero_lantern
+```
+## Characters
+A scene in `<story>/blender/characters` is a character: a skeleton, `SK_` meshes and poses. It goes to `/Game/Characters`, and is not placed in the level.
+
+The materials come first, also after changing the numbers in `use_character_materials.py`:
+```
+py "D:/lovecraft/tools/unreal/materials/generate/make_prop_materials.py"
+py "D:/lovecraft/tools/unreal/materials/use_character_materials.py"
+```
+Then the model:
+```
+py "D:/lovecraft/tools/pipeline/manage.py" sync hero
+```
+To look at him on the path, with the lantern in his hand:
+```
+py "D:/lovecraft/tools/unreal/look_tests/hero_test.py" on
+py "D:/lovecraft/tools/unreal/look_tests/lantern_test.py" on SK_Hero_Body
+```

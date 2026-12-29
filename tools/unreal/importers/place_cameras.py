@@ -78,6 +78,9 @@ def run(folder):
     manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
     group = folder.name
     cams = manifest.get("cameras", [])
+    if not cams:
+        log("no cameras in this scene")
+        return True
     names = {c["name"] for c in cams}
     for old in [a for a in actors.get_all_level_actors()
                 if a.actor_has_tag(f"{ACTOR_TAG}:{group}:cameras") and a.get_actor_label() in names]:

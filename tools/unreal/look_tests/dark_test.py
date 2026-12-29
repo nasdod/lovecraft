@@ -17,6 +17,7 @@ import unreal
 TAG = "look_test_dark"
 FOLDER = "LookTest"
 LANTERN = "LT_Lantern"
+GLOWING = ("SM_HeroLantern_Flame", "SM_HeroLantern_Globe")    # these shine by themselves
 DEFAULT_CAMERA = "CAM_07_HeroSpot"
 BRIGHTNESS = 0.4                               # first guess; the third word on the command line overrides it
 KELVIN = 4000.0                                # same as the camera's white, so grey rock looks grey
@@ -39,8 +40,9 @@ def find(label):
 
 def show_lantern(visible):
     lantern = find(LANTERN)
-    if lantern:
-        lantern.root_component.set_visibility(visible, True)
+    for actor in (lantern, *map(find, GLOWING)):
+        if actor:
+            actor.root_component.set_visibility(visible, True)
     return lantern is not None
 
 

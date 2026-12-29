@@ -1,0 +1,31 @@
+"""Makes Material Instances from a table of values. Used by the use_*_materials.py scripts."""
+import unreal
+
+MASTERS = "/Game/Materials"
+mel = unreal.MaterialEditingLibrary
+
+
+def instance(name, folder):
+    path = f"{folder}/{name}"
+    if unreal.EditorAssetLibrary.does_asset_exist(path):
+        return unreal.load_asset(path)
+    tools = unreal.AssetToolsHelpers.get_asset_tools()
+    return tools.create_asset(name, folder, unreal.MaterialInstanceConstant,
+                              unreal.MaterialInstanceConstantFactoryNew())
+
+
+def apply(looks, folder):
+    """looks: {instance name: (master, Color or None, {parameter: number})}. Missing instances are created."""
+    for name, (master, rgb, numbers) in looks.items():
+        parent = unreal.load_asset(f"{MASTERS}/{master}")
+        if parent is None:
+            raise SystemExit(f"[materials] {master} not found: run its make_ script in materials/generate first")
+        mi = instance(name, folder)
+        mel.set_material_instance_parent(mi, parent)
+        if rgb:
+            mel.set_material_instance_vector_parameter_value(mi, "Color", unreal.LinearColor(*rgb, 1.0))
+        for parameter, value in numbers.items():
+            mel.set_material_instance_scalar_parameter_value(mi, parameter, value)
+        mel.update_material_instance(mi)
+        unreal.EditorAssetLibrary.save_loaded_asset(mi)
+        unreal.log(f"[materials] {name} -> {master}")

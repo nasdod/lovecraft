@@ -8,16 +8,22 @@ Run inside Unreal, Output Log, Cmd box set to "Cmd":
 "on" does three things, all undone by "off":
   1. Switches off the template's sky lighting (sun, sky light, atmosphere,
      clouds, fog). The actors stay in the level, only made invisible.
-  2. Adds PPV_LookTest, an unbound Post Process Volume with fixed exposure,
-     so the eye no longer "adapts" and a dark cave stays dark.
+  2. Fixes the exposure, so the eye no longer "adapts" and a dark cave stays
+     dark. The values for each place are in scene_exposure.py.
   3. Adds LT_Lantern, a warm point light at about oil-lamp strength, attached
      to the camera like a lamp held low and to the right. Pilot the camera
      (right-click it in the Outliner > Pilot) to look around with it.
-Tune by hand: the lantern's Intensity, and PPV_LookTest > Exposure Compensation.
+Tune by hand: the lantern's Intensity. For exposure see scene_exposure.py.
 """
+import importlib
 import sys
+from pathlib import Path
 
 import unreal
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # so Unreal finds the file beside this one
+import held_lantern  # noqa: E402
+import scene_exposure  # noqa: E402
 
 SKY_CLASSES = (unreal.DirectionalLight, unreal.SkyLight, unreal.SkyAtmosphere,
                unreal.VolumetricCloud, unreal.ExponentialHeightFog)
@@ -26,9 +32,7 @@ FOLDER = "LookTest"
 DEFAULT_CAMERA = "CAM_02_Path"
 LANTERN_LUMENS = 200.0                         # an oil lantern gives roughly 100-200 lm
 LANTERN_KELVIN = 2500.0                        # flame colour
-CAMERA_KELVIN = 4000.0                         # camera's white balance: 6500 = none, 2500 = flame looks white
 LANTERN_OFFSET = unreal.Vector(40, 25, -30)    # cm from the camera: ahead, right, down
-EXPOSURE_BIAS = 1                          # brighter: raise; darker: lower (in stops)
 actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 
 
@@ -51,26 +55,8 @@ def remove_test_actors():
         actors.destroy_actor(actor)
     return len(old)
 
-
-def add_exposure_volume():
-    ppv = actors.spawn_actor_from_class(unreal.PostProcessVolume, unreal.Vector(0, 0, 0))
-    ppv.set_actor_label("PPV_LookTest")
-    ppv.set_editor_property("unbound", True)
-    s = ppv.get_editor_property("settings")
-    s.set_editor_property("override_auto_exposure_method", True)
-    s.set_editor_property("auto_exposure_method", unreal.AutoExposureMethod.AEM_MANUAL)
-    s.set_editor_property("override_white_temp", True)
-    s.set_editor_property("white_temp", CAMERA_KELVIN)
-    s.set_editor_property("override_auto_exposure_apply_physical_camera_exposure", True)
-    s.set_editor_property("auto_exposure_apply_physical_camera_exposure", False)
-    s.set_editor_property("override_auto_exposure_bias", True)
-    s.set_editor_property("auto_exposure_bias", EXPOSURE_BIAS)
-    ppv.set_editor_property("settings", s)
-    return ppv
-
-
-def add_lantern(camera):
-    lantern = actors.spawn_actor_from_class(unreal.PointLight, camera.get_actor_location())
+def add_light(parent, offset):
+    lantern = actors.spawn_actor_from_class(unreal.PointLight, parent.get_actor_location())
     lantern.set_actor_label("LT_Lantern")
     light = lantern.point_light_component
     light.set_mobility(unreal.ComponentMobility.MOVABLE)
@@ -79,11 +65,22 @@ def add_lantern(camera):
     light.set_editor_property("use_temperature", True)
     light.set_editor_property("temperature", LANTERN_KELVIN)
     light.set_editor_property("attenuation_radius", 2500.0)
-    light.set_editor_property("source_radius", 3.0)
+    light.set_editor_property("source_radius", 1.5)
     rule = unreal.AttachmentRule.KEEP_WORLD
-    lantern.attach_to_actor(camera, "", rule, rule, rule, False)
-    lantern.root_component.set_editor_property("relative_location", LANTERN_OFFSET)
+    lantern.attach_to_actor(parent, "", rule, rule, rule, False)
+    lantern.root_component.set_editor_property("relative_location", offset)
     return lantern
+
+
+def add_lantern(camera):
+    """The model with its light, or only the light if the model isn't imported yet."""
+    model = importlib.reload(held_lantern)
+    parts = model.hold(camera)
+    if not parts:
+        return [add_light(camera, LANTERN_OFFSET)]
+    light = add_light(parts[0], model.FLAME_OFFSET)
+    model.draw_shadow(parts, light)
+    return [*parts, light]
 
 
 def find_camera(name):
@@ -100,7 +97,8 @@ def turn_on(camera_name):
         return
     remove_test_actors()
     set_sky(False)
-    for actor in (add_exposure_volume(), add_lantern(camera)):
+    exposure = importlib.reload(scene_exposure).add()
+    for actor in (*exposure, *add_lantern(camera)):
         actor.set_folder_path(FOLDER)
         actor.tags = [unreal.Name(TAG)]
     log(f"lantern on {camera_name}: pilot that camera to look around")

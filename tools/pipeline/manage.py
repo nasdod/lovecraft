@@ -41,6 +41,7 @@ TOOLS = Path(__file__).resolve().parents[1]                 # D:/lovecraft/tools
 SERIES = TOOLS.parent                                       # D:/lovecraft
 PREPARE = TOOLS / "blender" / "export" / "prepare.py"
 EXPORT = TOOLS / "blender" / "export" / "export_fbx.py"
+EXPORT_CHARACTER = TOOLS / "blender" / "export" / "export_character.py"
 IMPORT_DIR = TOOLS / "unreal" / "importers"                 # import_assets.py, place_cameras.py
 CONFIG_NAME = "pipeline.toml"
 
@@ -143,12 +144,21 @@ def cmd_check(story, config, args):
     blend, _ = scene_paths(story, config, args.scene)
     run_blender(config, blend, PREPARE)
 
+def is_character(blend, args):
+    """Scenes in a "characters" folder have a skeleton: they need their own export and import."""
+    if blend.parent.name != "characters":
+        return False
+    if args.target:
+        fail("a character always goes as a whole: leave out the target")
+    return True
 
 def cmd_export(story, config, args):
     blend, out = scene_paths(story, config, args.scene)
+    if is_character(blend, args):
+        run_blender(config, blend, EXPORT_CHARACTER, ["--out", str(out)])
+        return
     extra = ["--out", str(out)] + (["--only", args.target] if args.target else [])
     run_blender(config, blend, EXPORT, extra)
-
 
 def unreal_script(name):
     """Load a script from tools/unreal/importers fresh, so edits apply without restarting Unreal."""
@@ -161,9 +171,13 @@ def unreal_script(name):
 
 
 def cmd_import(story, config, args):
-    _, out = scene_paths(story, config, args.scene)
-    if not unreal_script("import_assets").run(out, args.target):
-        fail("import finished with problems; see the [import_assets] lines above")
+    blend, out = scene_paths(story, config, args.scene)
+    if is_character(blend, args):
+        good = unreal_script("import_character").run(out)
+    else:
+        good = unreal_script("import_assets").run(out, args.target)
+    if not good:
+        fail("import finished with problems; see the lines above")
 
 
 def cmd_cameras(story, config, args):

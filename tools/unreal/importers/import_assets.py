@@ -21,15 +21,20 @@ What it does, in order:
 Cameras in the manifest are not placed yet; that is a separate script.
 Needs the Python Editor Script Plugin.
 """
+import importlib
 import json
 import sys
 from pathlib import Path
 
 import unreal
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # so Unreal finds the file beside this one
+import finish_props  # noqa: E402
+
 MASTER_MATERIAL = "/Game/Materials/M_Blockout"
 INSTANCE_FOLDER = "/Game/Materials/Blockout"
 MESH_ROOT = "/Game/Cave"
+PROP_ROOT = "/Game/Props"
 ACTOR_TAG = "blender_import"
 SIZE_TOLERANCE = 0.02          # 2 %: FBX round-off is far smaller; a scale bug is 100x
 
@@ -190,11 +195,15 @@ def run(folder, only=None):
     manifest = read_manifest(folder)
     manifest = dict(manifest, meshes=select_entries(manifest, only))
     group = folder.name                                   # e.g. "blockout"
-    dest_root = f"{MESH_ROOT}/{group.capitalize()}"       # /Game/Cave/Blockout
+    is_prop = manifest.get("area") == "props"
+    dest_root = PROP_ROOT if is_prop else f"{MESH_ROOT}/{group.capitalize()}"   # /Game/Cave/Blockout
 
     meshes = import_meshes(folder, manifest, dest_root)
-    assign_materials(manifest, meshes)
-    place_in_level(manifest, meshes, group, only)
+    if is_prop:
+        importlib.reload(finish_props).run(manifest, meshes)
+    else:
+        assign_materials(manifest, meshes)
+        place_in_level(manifest, meshes, group, only)
     bad = check_sizes(manifest, meshes)
     unreal.EditorLoadingAndSavingUtils.save_dirty_packages(save_map_packages=True, save_content_packages=True)
     total = len(manifest["meshes"])
