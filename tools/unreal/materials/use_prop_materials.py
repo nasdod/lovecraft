@@ -23,6 +23,14 @@ LOOKS = {
     "MI_Lantern_Wood": ("M_PropSolid", (0.12, 0.060, 0.030), {"Roughness": 0.60, "Metallic": 0.0}),
     "MI_Lantern_Glass": ("M_PropGlass", (1.0, 0.65, 0.35), {"Glow": 3.0, "Opacity": 0.03, "EdgeOpacity": 0.35}),
     "MI_Lantern_Flame": ("M_PropFlame", (1.0, 0.45, 0.12), {"Brightness": 30.0}),
+    "MI_SignalLamp_Bronze": ("M_PropWorn", (0.0028, 0.0055, 0.013), {     # Ars's look: nearly black, blue against the orange flame
+        "GrimeColor": (0.0, 0.0, 0.0), "DustColor": (0.056, 0.048, 0.042), "Grime": 0.5, "Dust": 0.5,
+        "PatchSize": 3.5, "FootZ": -33.5, "FootHeight": 6.0, "Roughness": 0.42, "Metallic": 0.45}),
+    "MI_SignalLamp_Brass": ("M_PropWorn", (0.34, 0.27, 0.17), {           # the ring round the lens
+        "GrimeColor": (0.017, 0.022, 0.032), "DustColor": (0.115, 0.115, 0.12), "Grime": 0.42, "Dust": 0.3,
+        "PatchSize": 3.5, "Roughness": 0.40, "Metallic": 0.8}),
+    "MI_SignalLamp_Reflector": ("M_PropSolid", (0.60, 0.57, 0.50), {"Roughness": 0.35, "Metallic": 1.0}),
+    "MI_SignalLamp_Lens": ("M_PropGlass", (1.0, 0.30, 0.03), {"Glow": 1.2, "Opacity": 0.5, "EdgeOpacity": 0.10}),
     "MI_Lantern_Shadow": ("M_LanternShadow", None, {      # angles in degrees, see make_lantern_shadow.py
         "TankAngle": 21.0, "TankSoftness": 7.0, "TankStrength": 0.95,    # 51 on the model, 21 looks better
         "RoofAngle": 45.0, "RoofStrength": 0.8,

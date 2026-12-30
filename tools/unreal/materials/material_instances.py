@@ -25,7 +25,10 @@ def apply(looks, folder):
         if rgb:
             mel.set_material_instance_vector_parameter_value(mi, "Color", unreal.LinearColor(*rgb, 1.0))
         for parameter, value in numbers.items():
-            mel.set_material_instance_scalar_parameter_value(mi, parameter, value)
+            if isinstance(value, tuple):     # a second colour, for example GrimeColor
+                mel.set_material_instance_vector_parameter_value(mi, parameter, unreal.LinearColor(*value, 1.0))
+            else:
+                mel.set_material_instance_scalar_parameter_value(mi, parameter, value)
         mel.update_material_instance(mi)
         unreal.EditorAssetLibrary.save_loaded_asset(mi)
         unreal.log(f"[materials] {name} -> {master}")

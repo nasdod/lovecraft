@@ -12,6 +12,7 @@ import bpy
 from mathutils import Vector
 
 UV_SCALE = 0.10                        # one texture tile covers 10 cm
+KEPT_NORMAL = "kept_normal"            # points of a cut skin remember the whole skin's normal here
 
 
 def new_bmesh():
@@ -76,6 +77,16 @@ def grid(bm, rows, slot, closed=False):
     return verts
 
 
+def _use_kept_normals(mesh):
+    """Parts from flesh.split() are shaded like the whole skin. Other meshes stay as they are."""
+    kept = mesh.attributes.get(KEPT_NORMAL)
+    if kept is None:
+        return
+    normals = [tuple(item.vector) for item in kept.data]                      # zero = Blender works it out
+    mesh.attributes.remove(kept)
+    mesh.normals_split_custom_set_from_vertices(normals)
+
+
 def finish(bm, name, col, mats, lift=0.0, sharp_angle=40.0):
     """Turn the bmesh into an object: smooth shading, hard edges kept crisp.
 
@@ -92,6 +103,7 @@ def finish(bm, name, col, mats, lift=0.0, sharp_angle=40.0):
     mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
     bm.free()
+    _use_kept_normals(mesh)
     for mat in mats:
         mesh.materials.append(mat)
     obj = bpy.data.objects.new(name, mesh)

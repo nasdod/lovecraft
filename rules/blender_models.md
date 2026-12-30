@@ -33,7 +33,7 @@ Read this before writing or changing any model script. It answers three question
 | `mesh.py` | start and finish any mesh | `new_bmesh`, `grid`, `skin`, `finish` |
 | `solid.py` | metal, glass, wood, buttons | `lathe`, `rod`, `ring`, `recess`, `dent` |
 | `cloth.py` | clothes, bags, blankets | `Wrap`, `cloth`, `patch`, `creases`, `crumple` |
-| `flesh.py` | skin, limbs, sleeves, trouser legs | `limb`, `ball`, `melt` |
+| `flesh.py` | skin, limbs, sleeves, trouser legs | `limb`, `ball`, `melt`, `add_rows`, `split`, `close_top` |
 | `curves.py` | numbers: smooth tables, soft paths | `blend`, `steps`, `bump`, `smooth_path` |
 | `scene.py` | the .blend around a model | `reset_scene`, `make_slots`, `collection`, `fist`, `save` |
 
@@ -50,6 +50,7 @@ Read this before writing or changing any model script. It answers three question
 | File | What | Used by |
 |---|---|---|
 | `oil_lantern.py` | railway oil lantern, about 1900 | tbitc: `hero_lantern.py` |
+| `bullseye_lantern.py` | railway signal lamp with a lens, light goes one way | tbitc: `guide_lantern.py` |
 
 ### bestiary: creatures
 None modelled yet. What we know about each one is in `rules\bestiary.md`.

@@ -53,18 +53,18 @@ SLOTS = {
     "M_Hero_Hair": (0.035, 0.020, 0.012, 1.0),
 }
 
-
 def build_hero(col, mats):
     rig = skeleton.build(col, "Hero_Skeleton", SIZES, extra=[HAT_BONE])
     fig = Figure(col, mats, rig, "M_Hero_")
 
-    fig.keep("Head", ["Skin"], hero_head.head())
+    head_skin, neck_skin = hero_head.head_and_neck()
+    fig.keep("Head", ["Skin"], head_skin)
     fig.add("Hair", ["Hair"], hero_head.hair)
     head = fig.join("SK_Hero_Head")
     fig.add("Hat", ["Felt", "Ribbon"], hero_clothes.soft_hat)
     hat = fig.join("SK_Hero_Hat")
 
-    fig.keep("Neck", ["Skin"], hero_head.neck())
+    fig.keep("Neck", ["Skin"], neck_skin)
     fig.add("Shirt", ["Linen", "Horn"], hero_clothes.shirt)
     fig.add("Waistcoat", ["Waistcoat", "Horn"], hero_clothes.waistcoat)
     fig.keep("Trousers", ["Trousers"], hero_clothes.trousers(), sharp=50.0)
@@ -77,7 +77,6 @@ def build_hero(col, mats):
         fig.keep(f"Hand_{letter}", ["Skin", "Nails"], hand.hand(arm[2], *skeleton.hand_frame(arm, side)))
     body = fig.join("SK_Hero_Body")
     return rig, [body, head, hat]
-
 
 def main():
     scene.reset_scene()

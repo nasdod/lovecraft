@@ -82,12 +82,18 @@ The first time, or after changing the numbers in `use_prop_materials.py`:
 ```
 py "D:/lovecraft/tools/unreal/materials/generate/make_prop_materials.py"
 py "D:/lovecraft/tools/unreal/materials/generate/make_lantern_shadow.py"
+py "D:/lovecraft/tools/unreal/materials/generate/make_worn_material.py"
 py "D:/lovecraft/tools/unreal/materials/use_prop_materials.py"
 ```
 After changing the model:
 ```
 py "D:/lovecraft/tools/pipeline/manage.py" build hero_lantern
 py "D:/lovecraft/tools/pipeline/manage.py" sync hero_lantern
+```
+The guide's lantern is the prop `guide_lantern`. To see it in the dark cave:
+```
+py "D:/lovecraft/tools/unreal/look_tests/beam_test.py" look CAM_07_HeroSpot
+py "D:/lovecraft/tools/unreal/look_tests/beam_test.py" hand CAM_07_HeroSpot
 ```
 ## Characters
 A scene in `<story>/blender/characters` is a character: a skeleton, `SK_` meshes and poses. It goes to `/Game/Characters`, and is not placed in the level.

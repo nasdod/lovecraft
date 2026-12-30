@@ -7,7 +7,7 @@ import math
 
 from shapes.cloth import Wrap, cloth
 from shapes.curves import blend, steps
-from shapes.flesh import ball, melt
+from shapes.flesh import add_rows, ball, close_top, melt, split
 from shapes.mesh import new_bmesh
 from shapes.solid import rod
 
@@ -18,32 +18,39 @@ HEAD = [                               # (centre, radii): balls that melt into o
     ((0, -0.076, 1.683), (0.050, 0.022, 0.013)),      # brow
     ((0.034, -0.054, 1.642), 0.027), ((-0.034, -0.054, 1.642), 0.027),      # cheekbones
     ((0.030, -0.024, 1.590), 0.030), ((-0.030, -0.024, 1.590), 0.030),      # jaw corners
+    ((0.047, 0.018, 1.612), (0.018, 0.024, 0.034)), ((-0.047, 0.018, 1.612), (0.018, 0.024, 0.034)),  # bone behind the ears
     ((0, -0.090, 1.597), (0.021, 0.009, 0.010)),      # mouth
     ((0.078, 0.012, 1.647), (0.009, 0.018, 0.031)), ((-0.078, 0.012, 1.647), (0.009, 0.018, 0.031)),  # ears
 ]
+NECK = [(0, -0.004, 1.340), (0, 0.010, 1.440), (0, 0.016, 1.500), (0, 0.014, 1.530), (0, 0.010, 1.600),
+        (0, 0.010, 1.655)]                                                  # runs up inside the skull: no groove under it
+NECK_WIDTH = [0.084, 0.072, 0.0575, 0.056, 0.057, 0.060]
+# Head and neck part here, inside the shirt collar. Between 1.48 and 1.52 only the neck bone moves
+# the skin (weights.py), so both sides of the cut always move together.
+CUT = 1.500
+BENDS = steps(1.510, 1.590, 9)     
 HAIR = {1.575: (0.056, 0.050, 0.060), 1.605: (0.068, 0.075, 0.084), 1.650: (0.079, 0.095, 0.110),
         1.690: (0.081, 0.100, 0.114), 1.735: (0.071, 0.086, 0.105), 1.765: (0.054, 0.062, 0.083),
         1.782: (0.030, 0.034, 0.050), 1.790: (0.002, 0.002, 0.002)}
 
 
-def head():
+def head_and_neck():
+    """One skin from the crown down into the shirt, cut level at CUT: (head, neck).
+
+    The neck belongs to the body and is closed on top, so nothing is hollow under
+    the collar when the head is hidden from the first-person camera.
+    """
     bm = new_bmesh()
     for centre, radii in HEAD:
         ball(bm, centre, radii)
     rod(bm, [(0, -0.090, 1.672), (0, -0.103, 1.650), (0, -0.112, 1.630), (0, -0.098, 1.620)],
         [0.007, 0.009, 0.012, 0.010], 0)                                    # nose
-    rod(bm, [(0, 0.014, 1.530), (0, 0.004, 1.600)], [0.042, 0.046], 0, sides=20)      # stays inside the neck
-    return melt(bm, voxel=0.004, smooth=12, faces=3600)
-
-
-def neck():
-    """Neck and throat. Part of the body, not the head, so nothing is hollow
-    under the collar when the head is hidden from the first-person camera."""
-    bm = new_bmesh()
-    rod(bm, [(0, -0.004, 1.340), (0, 0.010, 1.440), (0, 0.016, 1.500), (0, 0.014, 1.530), (0, 0.006, 1.600)],
-        [0.084, 0.072, 0.0575, 0.056, 0.055], 0, sides=24)
-    return melt(bm, voxel=0.005, smooth=6, faces=900)
-
+    rod(bm, NECK, NECK_WIDTH, 0, sides=24)
+    skin = melt(bm, voxel=0.004, smooth=12, faces=5000)
+    add_rows(skin, BENDS)
+    head, neck = split(skin, CUT)
+    close_top(neck, CUT)
+    return head, neck
 
 def hair(bm, slot):
     """Short hair: temples, sides behind the ears, nape, and the crown for when the hat is off."""

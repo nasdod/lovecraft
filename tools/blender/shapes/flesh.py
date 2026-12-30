@@ -9,7 +9,8 @@ import bpy
 from mathutils import Vector
 
 from shapes.cloth import cloth
-from shapes.mesh import UV_SCALE, grid
+from shapes.mesh import KEPT_NORMAL, UV_SCALE, grid
+
 
 
 def limb(bm, path, width, slot, front, sides=20, folds=None, thickness=0.0, cap=False):
@@ -79,3 +80,47 @@ def melt(bm, voxel, smooth, faces):
             co = loop.vert.co
             loop[uv].uv = ((co.x + co.y) / UV_SCALE, co.z / UV_SCALE)
     return out
+
+def add_rows(bm, heights):
+    """Rows of points at these heights. melt() leaves long thin triangles on smooth
+    parts, and those fold sharply where a joint bends or turns the skin."""
+    for height in heights:
+        everything = bm.verts[:] + bm.edges[:] + bm.faces[:]
+        bmesh.ops.bisect_plane(bm, geom=everything, dist=0.0002, plane_co=(0, 0, height), plane_no=(0, 0, 1))
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+
+def split(bm, height):
+    """Cut one skin level at `height` into two parts: (above, below).
+
+    Both parts get the same points along the cut and remember the normals of the
+    whole skin, so light runs across the cut as if it weren't there.
+    """
+    everything = bm.verts[:] + bm.edges[:] + bm.faces[:]
+    bmesh.ops.bisect_plane(bm, geom=everything, dist=0.0002, plane_co=(0, 0, height), plane_no=(0, 0, 1))
+    bm.normal_update()
+    kept = bm.verts.layers.float_vector.new(KEPT_NORMAL)
+    for v in bm.verts:
+        v[kept] = v.normal
+    above, below = bm, bm.copy()
+    for part, side in ((above, 1), (below, -1)):
+        other = [f for f in part.faces if (f.calc_center_median().z - height) * side < 0]
+        bmesh.ops.delete(part, geom=other, context="FACES")
+    return above, below
+
+
+def close_top(bm, height, depth=0.010):
+    """Close the open end that split() left at `height` with a shallow funnel.
+
+    It has its own points, so the skin around it keeps its shading.
+    """
+    uv = bm.loops.layers.uv.active
+    rim = [e for e in bm.edges if e.is_boundary and all(abs(v.co.z - height) < 0.001 for v in e.verts)]
+    ends = {v: bm.verts.new(v.co) for v in {v for e in rim for v in e.verts}}
+    middle = bm.verts.new(sum((v.co for v in ends), Vector()) / len(ends) - Vector((0, 0, depth)))
+    for edge in rim:
+        face = bm.faces.new((*(ends[v] for v in edge.verts), middle))
+        face.normal_update()
+        if face.normal.z < 0:
+            face.normal_flip()
+        for loop in face.loops:
+            loop[uv].uv = (loop.vert.co.x / UV_SCALE, loop.vert.co.y / UV_SCALE)
