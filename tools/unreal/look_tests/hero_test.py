@@ -41,20 +41,27 @@ def remove():
     return len(old)
 
 
+def stand(place, looks, pose_name):
+    """Put him on this spot. looks: the direction he looks, degrees. Returns his meshes, the body first; [] if one is missing."""
+    made = []
+    for mesh_name in MESHES:
+        actor = stand_person.stand(HERO, mesh_name, pose_name, place, looks)
+        if actor is None:
+            return []
+        actor.set_folder_path(FOLDER)
+        actor.tags = [unreal.Name(TAG)]
+        made.append(actor)
+    return made
+
+
 def turn_on(camera_name, pose_name):
     camera = find(camera_name)
     if camera is None:
         unreal.log_error(f"[hero_test] {camera_name} not found")
         return
     remove()
-    place = stand_person.ahead_of(camera, AHEAD)
-    for mesh_name in MESHES:
-        actor = stand_person.stand(HERO, mesh_name, pose_name, place, camera.get_actor_rotation().yaw + TURN)
-        if actor is None:
-            return
-        actor.set_folder_path(FOLDER)
-        actor.tags = [unreal.Name(TAG)]
-    unreal.log(f"[hero_test] {pose_name} in front of {camera_name}")
+    if stand(stand_person.ahead_of(camera, AHEAD), camera.get_actor_rotation().yaw + TURN, pose_name):
+        unreal.log(f"[hero_test] {pose_name} in front of {camera_name}")
 
 
 def main():

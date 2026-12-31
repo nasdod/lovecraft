@@ -112,3 +112,7 @@ To look at him on the path, with the lantern in his hand:
 py "D:/lovecraft/tools/unreal/look_tests/hero_test.py" on
 py "D:/lovecraft/tools/unreal/look_tests/lantern_test.py" on SK_Hero_Body
 ```
+To look through his eyes instead, with the lantern in his hand:
+```
+py "D:/lovecraft/tools/unreal/look_tests/eyes_test.py" on CAM_07_HeroSpot
+```

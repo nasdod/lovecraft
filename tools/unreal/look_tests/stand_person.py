@@ -42,6 +42,7 @@ def stand(folder, mesh_name, pose_name, place, looks):
         anim_to_play=pose, saved_looping=True, saved_playing=True, saved_position=0.0, saved_play_rate=1.0))
     body.set_animation_mode(unreal.AnimationMode.ANIMATION_SINGLE_NODE)
     body.set_skeletal_mesh_asset(mesh)                                         # last: the pose is taken now
+    body.set_editor_property("bounds_scale", 3.0)
     body.set_update_animation_in_editor(True)
     fist = body.get_socket_transform(LEFT_HAND, unreal.RelativeTransformSpace.RTS_COMPONENT).translation
     unreal.log(f"[stand_person] {mesh_name}: left fist {abs(fist.x):.0f} cm from the middle, {fist.z:.0f} cm up")

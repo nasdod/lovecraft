@@ -75,7 +75,7 @@ DEAD_ENDS = {"North": (34.5, 44.5, -4.0, 3.5), "South": (17.0, 27.0, -38.5, -31.
 EYE = FLOOR + 1.7
 CAMERAS = {
     "CAM_01_ArenaWide": ((X_MIN + 2.5, EXIT_Y, EYE), (88.0, 0.0, -95.0)),        # scene 1: coming in, the broken wall ahead
-    "CAM_07_HeroSpot": ((*HERO, EYE), (78.0, 0.0, 38.0)),                        # scene 7: the hero faces the north mouth
+    "CAM_07_HeroSpot": ((*HERO, EYE), (78.0, 0.0, 22.0)),                        # scene 7: the hero faces the north mouth
     "CAM_13b_Exit": ((*HERO, EYE), (88.0, 0.0, 92.0)),                           # scene 13b: where the guide's light appears
     "CAM_20_ArenaWide": ((X_MAX - 4.0, Y_MIN + 5.0, FLOOR + 3.6), (82.0, 0.0, 42.0)),
 }

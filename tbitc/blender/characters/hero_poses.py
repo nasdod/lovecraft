@@ -26,9 +26,9 @@ def lantern_up(p):
     p.aim("lowerarm_l", (-0.16, -0.80, 0.58))
     p.aim("hand_l", (-0.12, -0.93, 0.34), palm=(0, -0.34, -0.93))
     p.hold("l", WOODEN_HANDLE)
-    p.aim("upperarm_r", (-0.30, -0.70, -0.62))
-    p.aim("lowerarm_r", (0.10, -0.90, 0.42))
-    p.aim("hand_r", (0.12, -0.96, 0.24), palm=(0.55, -0.30, -0.75))
+    p.aim("upperarm_r", (-0.34, -0.86, -0.30))
+    p.aim("lowerarm_r", (0.0, -0.86, 0.52))
+    p.aim("hand_r", (0.06, -0.94, 0.34), palm=(0.40, -0.30, -0.85))
     p.lean("head", 6)
 
 def two_stones(p):

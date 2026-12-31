@@ -68,6 +68,7 @@ def add_dark_sight(camera, brightness):
     light.set_editor_property("temperature", KELVIN)
     light.set_editor_property("specular_scale", 0.0)
     light.set_editor_property("cast_shadows", False)
+    light.set_lighting_channels(True, True, False)                   # the cave, and the hero in eyes_test.py
     rule = unreal.AttachmentRule.KEEP_WORLD
     actor.attach_to_actor(camera, "", rule, rule, rule, False)
     actor.root_component.set_editor_property("relative_location", OFFSET)
