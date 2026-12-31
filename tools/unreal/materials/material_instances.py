@@ -15,7 +15,10 @@ def instance(name, folder):
 
 
 def apply(looks, folder):
-    """looks: {instance name: (master, Color or None, {parameter: number})}. Missing instances are created."""
+    """looks: {instance name: (master, Color or None, {parameter: value})}. Missing instances are created.
+
+    A value is a number, a colour (three numbers) or the path of a texture.
+    """
     for name, (master, rgb, numbers) in looks.items():
         parent = unreal.load_asset(f"{MASTERS}/{master}")
         if parent is None:
@@ -27,6 +30,11 @@ def apply(looks, folder):
         for parameter, value in numbers.items():
             if isinstance(value, tuple):     # a second colour, for example GrimeColor
                 mel.set_material_instance_vector_parameter_value(mi, parameter, unreal.LinearColor(*value, 1.0))
+            elif isinstance(value, str):
+                texture = unreal.load_asset(value)
+                if texture is None:
+                    raise SystemExit(f"[materials] {value} not found: run importers/import_textures.py for it first")
+                mel.set_material_instance_texture_parameter_value(mi, parameter, texture)
             else:
                 mel.set_material_instance_scalar_parameter_value(mi, parameter, value)
         mel.update_material_instance(mi)

@@ -6,6 +6,8 @@ person's own space: -Y ahead, +X to their left, +Z up.
 import bpy
 from mathutils import Matrix, Vector
 
+from people.grips import place
+
 CLOSED = (46, 54, 38)                  # extra bend per finger joint to close a fist
 
 
@@ -62,6 +64,17 @@ class Poser:
             bone = self.bones[f"thumb_0{k}_{s}"]
             now = (bone.tail - bone.head).normalized()
             self.aim(bone.name, now.lerp(ahead * a + side * t + palm * p, thumb_across))
+
+    def hold(self, s, grip):
+        """Put every finger of a hand where a grip from grips.py wants it."""
+        hand, fist = self.bones[f"hand_{s}"], self.bones[f"grip_{s}"]
+        along = (hand.tail - hand.head).normalized()
+        thumb = (fist.tail - fist.head).normalized()
+        palm = (hand.matrix.to_3x3() @ Vector((0, 0, 1))).normalized()
+        for finger, points in grip.items():
+            for k, point in enumerate(points, 1):
+                bone = self.bones[f"{finger}_0{k}_{s}"]
+                self.aim(bone.name, place(hand.head, along, thumb, palm, point) - bone.head)
 
 
 def store_all(rig, poses):

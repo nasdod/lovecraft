@@ -77,6 +77,28 @@ def grid(bm, rows, slot, closed=False):
     return verts
 
 
+def lay_texture(bm, verts, middle):
+    """UVs in real lengths, measured along each row from the column `middle`, for what grid() returned.
+
+    Rows may get short, as towards the toe of a boot, and the grain keeps its size there.
+    """
+    uv = bm.loops.layers.uv.active
+    place, along = {}, 0.0
+    for r, row in enumerate(verts):
+        along += (row[middle].co - verts[r - 1][middle].co).length if r else 0.0
+        place[row[middle]] = (0.0, along)
+        for way in (1, -1):
+            far, i = 0.0, middle
+            while 0 <= i + way < len(row):
+                far += (row[i + way].co - row[i].co).length
+                i += way
+                place[row[i]] = (way * far, along)
+    for face in {f for row in verts for v in row for f in v.link_faces}:
+        if all(v in place for v in face.verts):
+            for loop in face.loops:
+                loop[uv].uv = [d / UV_SCALE for d in place[loop.vert]]
+
+
 def _use_kept_normals(mesh):
     """Parts from flesh.split() are shaded like the whole skin. Other meshes stay as they are."""
     kept = mesh.attributes.get(KEPT_NORMAL)

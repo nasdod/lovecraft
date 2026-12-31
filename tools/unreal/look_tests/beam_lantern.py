@@ -1,4 +1,4 @@
-"""The guide's lantern with its beam, for the look tests. Used by beam_test.py.
+"""The guide's lantern with its beam, for the look tests. Used by beam_test.py and guide_test.py.
 
 The strap carries the other parts and the light, as in held_lantern.py. The
 light is one spot light in front of the lens: no glowing glass and no visible
@@ -6,7 +6,8 @@ rays in the air, only a beam that lights what it falls on.
 """
 import unreal
 
-from held_lantern import hang
+from held_lantern import LEFT_HAND, hang
+from stand_person import looks
 
 FOLDER = "/Game/Props/GuideLantern"
 PREFIX = "SM_GuideLantern_"
@@ -62,15 +63,19 @@ def make(location):
     return [*made, add_beam(made[0])]
 
 
-def hold(camera):
-    """In the hand of whoever looks through this camera: always upright, the beam ahead."""
-    made = make(camera.get_actor_location())
+def hold(holder):
+    """In the hand of a person, or of whoever looks through a camera: always upright, the beam ahead."""
+    made = make(holder.get_actor_location())
     if made:
         handle = made[0]
-        hang(handle, camera, HAND_OFFSET)
+        if isinstance(holder, unreal.SkeletalMeshActor):
+            hang(handle, holder, unreal.Vector(0, 0, 0), LEFT_HAND)
+            yaw = looks(holder)
+        else:
+            hang(handle, holder, HAND_OFFSET)
+            yaw = holder.get_actor_rotation().yaw
         handle.root_component.set_absolute(False, True, False)
-        handle.root_component.set_editor_property(
-            "relative_rotation", unreal.Rotator(roll=0.0, pitch=0.0, yaw=camera.get_actor_rotation().yaw))
+        handle.root_component.set_editor_property("relative_rotation", unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw))
     return made
 
 

@@ -74,7 +74,7 @@ def build_hero(col, mats):
         arm = skeleton.arm(SIZES, side)
         fig.add(f"Sleeve_{letter}", ["Jacket", "Linen", "Horn"],
                 lambda bm, *slots: hero_clothes.sleeve(bm, arm, *slots, side))
-        fig.keep(f"Hand_{letter}", ["Skin", "Nails"], hand.hand(arm[2], *skeleton.hand_frame(arm, side)))
+        fig.keep(f"Hand_{letter}", ["Skin", "Nails"], hand.hand(arm[2], *skeleton.hand_frame(arm, side), faces=9000))
     body = fig.join("SK_Hero_Body")
     return rig, [body, head, hat]
 

@@ -13,6 +13,8 @@ All from [Poly Haven](https://polyhaven.com), license [CC0](https://polyhaven.co
 | `dense_sand` | [Dense Sand](https://polyhaven.com/a/dense_sand) | Dimitrios Savva | path hall ground |
 | `rocky_trail` | [Rocky Trail 02](https://polyhaven.com/a/rocky_trail_02) | Amal Kumar | tested, not used |
 
+Cloth, leather and hair (`cloth_*`, `leather_worn`, `hair_combed`) are not from a library: `tools/textures` draws them.
+
 ## Tools
 Unreal Engine 5.9, Blender 5.3, Python.
 

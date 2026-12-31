@@ -11,10 +11,13 @@ He stands a few steps ahead of the camera, his back to us and turned a little,
 so his left side shows. Poses: Pose_Carry, Pose_LanternUp, Pose_TwoStones,
 Pose_Throw, Pose_Kneel. After a new pose run lantern_test.py again too.
 """
-import math
 import sys
+from pathlib import Path
 
 import unreal
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # so Unreal finds the file beside this one
+import stand_person  # noqa: E402
 
 HERO = "/Game/Characters/Hero"
 MESHES = ("SK_Hero_Body", "SK_Hero_Head", "SK_Hero_Hat")
@@ -24,7 +27,6 @@ DEFAULT_CAMERA = "CAM_02_Path"
 DEFAULT_POSE = "Pose_Carry"
 AHEAD = 350.0                                  # cm from the camera
 TURN = -25.0                                   # degrees from straight away from us: minus = to his left
-FACES = 90.0                                   # the model itself looks along +Y
 actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 
 
@@ -39,47 +41,19 @@ def remove():
     return len(old)
 
 
-def ground_below(point):
-    """Height of the floor under a point, found with a ray straight down."""
-    world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
-    hit = unreal.SystemLibrary.line_trace_single(
-        world, point, unreal.Vector(point.x, point.y, point.z - 600.0), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1,
-        True, [], unreal.DrawDebugTrace.NONE)
-    if hit is None:
-        unreal.log_warning("[hero_test] no floor found under him: move him by hand")
-        return point.z - 170.0
-    return point.z - hit.to_tuple()[3]                     # 3 = distance along the ray
-
-
-def stand(mesh_name, pose, place, yaw):
-    actor = actors.spawn_actor_from_class(
-        unreal.SkeletalMeshActor, place, unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw))
-    actor.set_actor_label(mesh_name)
-    actor.set_folder_path(FOLDER)
-    actor.tags = [unreal.Name(TAG)]
-    body = actor.skeletal_mesh_component
-    body.set_editor_property("animation_data", unreal.SingleAnimationPlayData(
-        anim_to_play=pose, saved_looping=True, saved_playing=True, saved_position=0.0, saved_play_rate=1.0))
-    body.set_animation_mode(unreal.AnimationMode.ANIMATION_SINGLE_NODE)
-    body.set_skeletal_mesh_asset(unreal.load_asset(f"{HERO}/{mesh_name}"))     # last: he takes his pose now
-    body.set_update_animation_in_editor(True)
-    fist = body.get_socket_transform("grip_l", unreal.RelativeTransformSpace.RTS_COMPONENT).translation
-    unreal.log(f"[hero_test] {mesh_name}: left fist {abs(fist.x):.0f} cm from his middle, {fist.z:.0f} cm up")
-
-
 def turn_on(camera_name, pose_name):
-    camera, pose = find(camera_name), unreal.load_asset(f"{HERO}/{pose_name}")
-    if camera is None or pose is None:
-        unreal.log_error(f"[hero_test] {camera_name if camera is None else pose_name} not found")
+    camera = find(camera_name)
+    if camera is None:
+        unreal.log_error(f"[hero_test] {camera_name} not found")
         return
     remove()
-    away = camera.get_actor_rotation().yaw
-    eye = camera.get_actor_location()
-    place = unreal.Vector(eye.x + AHEAD * math.cos(math.radians(away)),
-                          eye.y + AHEAD * math.sin(math.radians(away)), eye.z)
-    place.z = ground_below(place)
+    place = stand_person.ahead_of(camera, AHEAD)
     for mesh_name in MESHES:
-        stand(mesh_name, pose, place, away + TURN - FACES)
+        actor = stand_person.stand(HERO, mesh_name, pose_name, place, camera.get_actor_rotation().yaw + TURN)
+        if actor is None:
+            return
+        actor.set_folder_path(FOLDER)
+        actor.tags = [unreal.Name(TAG)]
     unreal.log(f"[hero_test] {pose_name} in front of {camera_name}")
 
 

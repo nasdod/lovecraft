@@ -8,6 +8,7 @@ Run inside the Unreal editor:
   PatchSize                      size of a dirty patch in cm
   FootZ, FootHeight              dust kicked up from the floor: height of the prop's
                                  bottom, measured from its origin, and how far up it goes
+  Streaks                        0 = the grime is only patches, 1 = only streaks running down
   Roughness, Metallic            of the clean metal; dirt is always dull
 
 The dirt is calculated, there is no texture. It is tied to the prop itself, so
@@ -25,7 +26,8 @@ from material_graph import empty_material, finish, link, node, number, output  #
 NAME = "M_PropWorn"
 PROP = unreal.MaterialProperty
 COLORS = {"Color": (0.070, 0.038, 0.018), "GrimeColor": (0.012, 0.009, 0.007), "DustColor": (0.13, 0.095, 0.060)}
-NUMBERS = {"Grime": 0.5, "Dust": 0.5, "PatchSize": 3.5, "FootZ": -1000.0, "FootHeight": 6.0}   # -1000 = no foot dust
+NUMBERS = {"Grime": 0.5, "Dust": 0.5, "PatchSize": 3.5, "FootZ": -1000.0, "FootHeight": 6.0,    # -1000 = no foot dust
+           "Streaks": 0.35}
 GRIME_ROUGHNESS, DUST_ROUGHNESS = 0.75, 0.95
 
 # P = place on the prop in cm, N = where the surface faces. Gives x = grime, y = dust, both 0 to 1.
@@ -58,7 +60,7 @@ for (int kind = 0; kind < 2; kind++)
     }
     sums[kind] = total / most;
 }
-float mixed = saturate((0.65 * sums[0] + 0.35 * sums[1] - 0.25) * 2.0);
+float mixed = saturate((lerp(sums[0], sums[1], Streaks) - 0.25) * 2.0);
 float grime = smoothstep(0.78 - Grime, 1.22 - Grime, mixed);
 float foot = 1.0 - smoothstep(FootZ, FootZ + FootHeight, P.z + (sums[0] - 0.5) * 5.0);
 float top = smoothstep(0.25, 0.95, N.z) * (0.35 + 0.65 * sums[0]);

@@ -32,6 +32,7 @@ Read this before writing or changing any model script. It answers three question
 |---|---|---|
 | `mesh.py` | start and finish any mesh | `new_bmesh`, `grid`, `skin`, `finish` |
 | `solid.py` | metal, glass, wood, buttons | `lathe`, `rod`, `ring`, `recess`, `dent` |
+| `plate.py` | flat things with an outline: gun frames, keys, hinges | `plate`, `soften` |
 | `cloth.py` | clothes, bags, blankets | `Wrap`, `cloth`, `patch`, `creases`, `crumple` |
 | `flesh.py` | skin, limbs, sleeves, trouser legs | `limb`, `ball`, `melt`, `add_rows`, `split`, `close_top` |
 | `curves.py` | numbers: smooth tables, soft paths | `blend`, `steps`, `bump`, `smooth_path` |
@@ -45,12 +46,27 @@ Read this before writing or changing any model script. It answers three question
 | `figure.py` | putting the parts together | `Figure` |
 | `hand.py` | a hand with nails | `hand`, `hand_joints`, `grip` |
 | `poser.py` | posing, saving poses as actions | `Poser`, `store_all`, `CLOSED` |
+| `head.py` | head with nose and ears, neck, short hair from one person's numbers | `head_and_neck`, `short_hair` |
+| `ear.py` | an ear with rim, bowl and lobe | `ear` |
+| `tailor.py` | pieces of clothes | `open_front`, `lapels`, `collar`, `buttons`, `taut_strap` |
+| `garments.py` | whole garments | `trousers`, `sleeve` |
+| `work_boots.py` | laced boots, with or without nails and iron heels | `work_boots` |
+| `grips.py` | where fingers go round a thing | `LANTERN_HANDLE`, `WOODEN_HANDLE`, `REVOLVER` |
 
 ### props: whole objects
 | File | What | Used by |
 |---|---|---|
 | `oil_lantern.py` | railway oil lantern, about 1900 | tbitc: `hero_lantern.py` |
 | `bullseye_lantern.py` | railway signal lamp with a lens, light goes one way | tbitc: `guide_lantern.py` |
+| `holster.py` | open belt holster for that revolver, part of the person's mesh | tbitc: `guide.py` |
+| `revolver.py` | six-shot revolver, about 1902 | tbitc: `guide_revolver.py` |
+| `tin_can.py` | round tin can with a lid, for a strap | tbitc: `guide_can.py` |
+
+### textures: drawn by our own code (`tools\textures`)
+| File | Use it for |
+|---|---|
+| `cloth_patterns.py` | tweed, twill, linen, leather, hair; a new pattern is one line in `PATTERNS` |
+| `make_cloth_textures.py` | draws them all into a story's `textures` folder |
 
 ### bestiary: creatures
 None modelled yet. What we know about each one is in `rules\bestiary.md`.
@@ -59,7 +75,8 @@ None modelled yet. What we know about each one is in `rules\bestiary.md`.
 | File | What |
 |---|---|
 | `tbitc\blender\location\rock_shapes.py` | cave walls, tunnels, stones |
-| `tbitc\blender\characters\hero_clothes.py` | jacket, waistcoat, shirt, trousers, boots, felt hat |
+| `tbitc\blender\characters\hero_clothes.py` | tweed jacket, waistcoat, shirt, felt hat |
+| `tbitc\blender\characters\guide_clothes.py` | work jacket with patch pockets, shirt, belt, flat cap |
 
 ## 4. Changing shared code
 

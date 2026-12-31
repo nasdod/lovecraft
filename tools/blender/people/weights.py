@@ -68,6 +68,12 @@ def jacket(co, j):
     return mix(upper_body(co, j), {f"thigh_{s}": 1.0}, 0.45 * tail)           # the skirts follow the legs a little
 
 
+def strap(co, j):
+    """Lies on the jacket. Its ends hang on the thing it carries, a bone called can."""
+    near = (co - j.at["can"]).length
+    return mix(jacket(co, j), {"can": 1.0}, 1.0 - ease(near, 0.09, 0.24))
+
+
 def sleeve(co, j, s):
     names = [f"clavicle_{s}", f"upperarm_{s}", f"lowerarm_{s}"]
     return chain(co, [j.at[n] for n in names] + [j.end[names[-1]]], names, 0.055)
@@ -133,16 +139,38 @@ RULES = {
     "Hair": lambda co, j: {"head": 1.0},
     "Hat": lambda co, j: {"hat": 1.0},                    # needs a bone called hat, see skeleton.py
     "Shirt": upper_body, "Waistcoat": upper_body, "Jacket": jacket, "Trousers": trousers, "Boots": boots,
+    "Belt": trousers, "Strap": strap,                     # a strap needs a bone called can, see guide.py
+    "Holster": lambda co, j: {"holster": 1.0},            # and a holster one called holster
     "Sleeve_L": lambda co, j: sleeve(co, j, "l"), "Sleeve_R": lambda co, j: sleeve(co, j, "r"),
     "Hand_L": lambda co, j: hand(co, j, "l"), "Hand_R": lambda co, j: hand(co, j, "r"),
 }
+
+def softened(obj, weights, rounds):
+    """Every point takes over some of its neighbours' bones, so a tightly closed fist gets no dents."""
+    near = [[] for _ in weights]
+    for a, b in obj.data.edge_keys:
+        near[a].append(b)
+        near[b].append(a)
+    for _ in range(rounds):
+        out = []
+        for own, others in zip(weights, near):
+            around = {}
+            for k in others:
+                for bone, w in weights[k].items():
+                    around[bone] = around.get(bone, 0.0) + w / len(others)
+            out.append(mix(own, around, 0.5))
+        weights = out
+    return weights
 
 
 def attach(obj, part, rig):
     """Give every vertex its bones (at most 4, adding up to 1) and hang the mesh on the rig."""
     groups, joints = {}, Joints(rig)
-    for v in obj.data.vertices:
-        found = sorted(RULES[part](Vector(v.co), joints).items(), key=lambda bw: -bw[1])[:4]
+    weights = [RULES[part](Vector(v.co), joints) for v in obj.data.vertices]
+    if part.startswith("Hand"):
+        weights = softened(obj, weights, 10)
+    for v, bones in zip(obj.data.vertices, weights):
+        found = sorted(bones.items(), key=lambda bw: -bw[1])[:4]
         total = sum(w for _, w in found)
         for bone, w in found:
             if w / total > 0.001:

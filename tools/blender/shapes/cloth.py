@@ -8,7 +8,7 @@ import math
 from mathutils import Vector, noise
 
 from shapes.curves import blend, steps
-from shapes.mesh import grid
+from shapes.mesh import UV_SCALE, grid
 
 
 class Wrap:
@@ -43,7 +43,10 @@ class Wrap:
 
 
 def cloth(bm, rows, slot, thickness, closed=False):
-    """A grid with real thickness, so open edges look like cloth, not paper."""
+    """A grid with real thickness, so open edges look like cloth, not paper.
+
+    Returns the points of its (outer side, inner side), so more cloth can be sewn to an edge.
+    """
     outer = grid(bm, rows, slot, closed)
     faces = {f for row in outer for v in row for f in v.link_faces}
     for face in faces:
@@ -59,9 +62,18 @@ def cloth(bm, rows, slot, thickness, closed=False):
     inner = [row[::-1] for row in inner]
     last, count = len(outer) - 1, len(outer[0])
 
+    uv = bm.loops.layers.uv.active
+    across = {v: out for rows_ in zip(outer, inner) for out, in_ in zip(*rows_) for v in (out, in_)}      # the outer point opposite
+
     def rim(a, b, c, d):
+        """The narrow edge. It continues the texture of the outer side."""
+        near = {v: next(lp[uv].uv.copy() for lp in v.link_loops) for v in {across[x] for x in (a, b, c, d)}}
         face = bm.faces.new((a, b, c, d))
         face.material_index = slot
+        for loop in face.loops:
+            start = near[across[loop.vert]]
+            deep = 0.0 if across[loop.vert] is loop.vert else thickness / UV_SCALE
+            loop[uv].uv = (start.x + deep, start.y + deep)
     for i in range(count - 1 + closed):
         j = (i + 1) % count
         rim(inner[0][i], inner[0][j], outer[0][j], outer[0][i])
@@ -70,6 +82,7 @@ def cloth(bm, rows, slot, thickness, closed=False):
         for r in range(last):
             rim(outer[r][0], outer[r + 1][0], inner[r + 1][0], inner[r][0])
             rim(inner[r][-1], inner[r + 1][-1], outer[r + 1][-1], outer[r][-1])
+    return outer, inner
 
 
 def patch(bm, wrap, slot, angles, heights, out, thickness):

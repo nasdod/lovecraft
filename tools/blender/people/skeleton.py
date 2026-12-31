@@ -103,6 +103,16 @@ def bones(sizes):
                 (f"foot_{s}", f"calf_{s}", ankle, ball), (f"ball_{s}", f"foot_{s}", ball, toe)]
     return out
 
+def holder(name, parent, spot, ahead, up):
+    """Three small bones that say exactly how a prop hangs there, for build(extra=...).
+
+    name is its origin; name_ahead lies towards its +X, name_up towards its +Z.
+    Unreal reads only their positions, so it doesn't matter how each program turns bones.
+    """
+    spot, tiny = Vector(spot), Vector((0, 0, 0.02))
+    return [(name, parent, spot, spot + tiny)] + [
+        (f"{name}_{way}", name, spot + Vector(to) * 0.10, spot + Vector(to) * 0.10 + tiny)
+        for way, to in (("ahead", ahead), ("up", up))]
 
 def build(col, name, sizes, extra=()):
     """Make the armature. extra = more bones, [(name, parent, head, tail)]: a hat that can fall off.

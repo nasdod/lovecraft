@@ -35,6 +35,18 @@ LOOKS = {
         "TankAngle": 21.0, "TankSoftness": 7.0, "TankStrength": 0.95,    # 51 on the model, 21 looks better
         "RoofAngle": 45.0, "RoofStrength": 0.8,
         "WireStrength": 0.3, "WireWidth": 4.0, "RingLow": -9.0, "RingHigh": 19.0}),
+    "MI_Revolver_Nickel": ("M_PropWorn", (0.130, 0.180, 0.330), {     # old nickel with rust; bluish against the orange flame
+        "GrimeColor": (0.022, 0.018, 0.018), "DustColor": (0.070, 0.075, 0.090), "Grime": 0.33, "Dust": 0.25,
+        "PatchSize": 1.0, "Streaks": 0.0, "Roughness": 0.34, "Metallic": 0.7}),
+    "MI_Revolver_Steel": ("M_PropWorn", (0.020, 0.026, 0.042), {      # hammer and trigger
+        "GrimeColor": (0.012, 0.010, 0.010), "DustColor": (0.050, 0.050, 0.055), "Grime": 0.33, "Dust": 0.1,
+        "PatchSize": 0.8, "Streaks": 0.0, "Roughness": 0.45, "Metallic": 0.6}),
+    "MI_Revolver_Grip": ("M_PropWorn", (0.005, 0.007, 0.012), {       # black hard rubber
+        "GrimeColor": (0.005, 0.007, 0.012), "DustColor": (0.030, 0.030, 0.033), "Grime": 0.0, "Dust": 0.3,
+        "PatchSize": 2.0, "Roughness": 0.45, "Metallic": 0.0}),
+    "MI_TinCan_Tin": ("M_PropWorn", (0.075, 0.100, 0.180), {          # the guide's can
+        "GrimeColor": (0.020, 0.016, 0.015), "DustColor": (0.060, 0.060, 0.065), "Grime": 0.38, "Dust": 0.5,
+        "PatchSize": 2.5, "FootZ": -15.0, "FootHeight": 5.0, "Streaks": 0.0, "Roughness": 0.45, "Metallic": 0.6}),
 }
 
 importlib.reload(material_instances).apply(LOOKS, FOLDER)
